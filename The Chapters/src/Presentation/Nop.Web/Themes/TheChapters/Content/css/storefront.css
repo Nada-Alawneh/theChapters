@@ -1,0 +1,393 @@
+.chapters-storefront {
+    --store-paper: #fffdf8;
+    --store-surface: #edf0e4;
+    --store-metal: #9a7138;
+    --store-border: #d8dfd0;
+    --store-radius: 1rem;
+    --store-shadow: 0 .4rem 1.5rem #2d40320d;
+}
+.chapters-storefront :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--chapters-sage);
+    outline-offset: 3px;
+}
+.chapters-storefront input:is([type="checkbox"], [type="radio"]) { accent-color: var(--chapters-sage); }
+.chapters-storefront :is(.button-1, .button-2, .product-box-add-to-cart-button) {
+    border-radius: .65rem;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.chapters-storefront .button-2 {
+    background-color: var(--store-surface);
+    color: var(--chapters-sage-dark);
+    border: 1px solid var(--store-border);
+}
+.chapters-storefront .button-2:hover {
+    background-color: #dbe3d2;
+    color: var(--chapters-sage-dark);
+}
+.chapters-storefront :is(.cart, .data-table) {
+    border-color: var(--store-border);
+    background: var(--store-paper);
+}
+.chapters-storefront :is(.cart, .data-table) :is(td, th) { border-color: var(--store-border); }
+.chapters-storefront :is(.cart, .data-table) thead th {
+    background: var(--store-surface);
+    color: var(--chapters-sage-dark);
+}
+.chapters-storefront :is(.block-account-navigation .listbox, .block-category-navigation .listbox) {
+    border-radius: .85rem;
+    background: var(--store-surface);
+    border: 1px solid var(--store-border);
+    padding: .65rem .9rem;
+}
+.chapters-storefront :is(.block-account-navigation, .block-category-navigation) .active > a {
+    color: var(--chapters-sage-dark);
+    font-weight: 700;
+}
+.chapters-storefront :is(.login-page, .registration-page, .account-page, .checkout-page, .shopping-cart-page, .order-details-page, .wishlist-page, .search-page) .page-title {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-block-size: 6rem;
+    padding: 1rem min(23%, 13rem) 1rem clamp(1rem, 3vw, 2.25rem);
+    padding-inline-start: clamp(1rem, 3vw, 2.25rem);
+    padding-inline-end: min(23%, 13rem);
+    border: 1px solid var(--store-border);
+    border-radius: var(--store-radius);
+    background: var(--store-surface);
+    overflow: hidden;
+    text-align: start;
+}
+.chapters-storefront :is(.login-page, .registration-page, .account-page, .checkout-page, .shopping-cart-page, .order-details-page, .wishlist-page, .search-page) .page-title::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(28%, 12rem);
+    background: url("../images/cats/chapters-window-hero.jpg") 63% 54% / cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #000 38%);
+    opacity: .8;
+    z-index: -1;
+}
+html[dir="rtl"] .chapters-storefront .page-title::before {
+    mask-image: linear-gradient(270deg, transparent, #000 38%);
+}
+.chapters-storefront .page-title h1 { margin: 0; }
+.chapters-storefront :is(.order-progress, .checkout-data .method-list, .checkout-data .payment-info .info,
+    .checkout-data .address-item, .checkout-data .shipping-method, .opc .step, .order-summary-content .totals) {
+    border-color: var(--store-border);
+    border-radius: var(--store-radius);
+}
+.chapters-storefront :is(.checkout-data .method-list, .checkout-data .payment-info .info, .opc .step) {
+    background-color: var(--store-paper);
+}
+.chapters-storefront .order-progress li.active-step a { color: var(--chapters-sage-dark); }
+.chapters-storefront .item-box .product-item {
+    border: 1px solid var(--store-border);
+    border-radius: var(--store-radius);
+    background: var(--store-paper);
+    box-shadow: var(--store-shadow);
+    overflow: hidden;
+    transition: box-shadow 180ms ease, transform 180ms ease;
+}
+.chapters-storefront .item-box .product-item:hover {
+    box-shadow: 0 .65rem 1.6rem #2d40321b;
+    transform: translateY(-3px);
+}
+.chapters-storefront .item-box .product-item .details { padding: .65rem .8rem .9rem; }
+.chapters-storefront .item-box .product-item .buttons { display: flex; align-items: center; gap: .35rem; }
+.chapters-storefront .item-box .product-item .buttons .product-box-add-to-cart-button { flex: 1 1 auto; width: auto; min-width: 0; }
+.chapters-stock-label {
+    display: inline-block;
+    color: var(--chapters-sage-dark);
+    background: var(--store-surface);
+    border-radius: 1rem;
+    padding: .3rem .65rem;
+    margin-block: .25rem .65rem;
+    font-size: .85rem;
+}
+.chapters-storefront .button-2.chapters-wishlist-cat {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: .45rem;
+    min-width: 2.65rem;
+    min-height: 2.65rem;
+    padding: .3rem .6rem;
+    background-image: none;
+    border: 1px solid var(--store-border);
+    border-radius: .7rem;
+    font-size: .9rem;
+    vertical-align: middle;
+}
+.chapters-wishlist-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.55;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.chapters-wishlist-cat.is-saved .chapters-wishlist-cat-face { fill: currentColor; }
+.chapters-wishlist-cat.is-saved .chapters-wishlist-cat-features { stroke: #f8f8ef; }
+.chapters-storefront .chapters-wishlist-detail { width: auto; text-indent: 0; }
+.chapters-storefront .button-2.chapters-wishlist-cat.is-saved {
+    background: #e4ebdd;
+    color: #3b543e;
+    border-color: #adbea4;
+}
+.chapters-review-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin-block-start: .6rem;
+    font-weight: 600;
+    color: var(--chapters-sage-dark);
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+.chapters-review-link span { color: var(--store-metal); }
+.chapters-storefront #chapters-product-reviews {
+    scroll-margin-block-start: 2rem;
+    margin-block: 2rem;
+    border: 1px solid var(--store-border);
+    border-radius: var(--store-radius);
+    padding: clamp(1rem, 3vw, 2rem);
+    background: var(--store-paper);
+    box-shadow: var(--store-shadow);
+}
+.chapters-storefront #chapters-product-reviews :is(.review-item-head, .form-fields, .review-already-added) {
+    border-radius: .7rem;
+    border-color: var(--store-border);
+    background: var(--store-surface);
+}
+.chapters-founder-story {
+    display: grid;
+    gap: 1.25rem;
+    margin-block: 2rem 3rem;
+    text-align: start;
+}
+.chapters-founder-story .chapters-story-chapter {
+    --story-cat: url("../images/cats/qatayef-studio-curled.jpg");
+    display: grid;
+    grid-template-columns: 1fr minmax(12rem, 32%);
+    align-items: center;
+    min-height: 12rem;
+    gap: .45rem 2rem;
+    padding: clamp(1rem, 4vw, 2.5rem);
+    background: var(--store-paper);
+    border: 1px solid var(--store-border);
+    border-radius: var(--store-radius);
+    box-shadow: var(--store-shadow);
+}
+.chapters-founder-story .chapters-story-chapter:nth-of-type(2) { --story-cat: url("../images/cats/chapter-new-beginning.jpg"); }
+.chapters-founder-story .chapters-story-chapter:nth-of-type(3) { --story-cat: url("../images/cats/adoption-loulou.jpg"); }
+.chapters-founder-story .chapters-story-chapter::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    min-height: 8.5rem;
+    border-radius: .7rem;
+    background: var(--story-cat) center / cover no-repeat;
+}
+.chapters-story-chapter h2 { margin: 0; font: 600 clamp(1.4rem, 3vw, 2rem) / 1.15 var(--chapters-serif); color: var(--chapters-sage-dark); }
+.chapters-story-chapter p { margin: 0; line-height: 1.65; }
+.chapters-story-links { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.2rem; }
+@media (max-width: 600px) {
+    .chapters-storefront :is(.login-page, .registration-page, .account-page, .checkout-page, .shopping-cart-page, .order-details-page, .wishlist-page, .search-page) .page-title {
+        min-block-size: 4.6rem;
+    }
+    .chapters-founder-story .chapters-story-chapter { grid-template-columns: minmax(0, 1fr); }
+    .chapters-founder-story .chapters-story-chapter::after { grid-column: 1; grid-row: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .chapters-storefront .item-box .product-item,
+    .chapters-storefront :is(.button-1, .button-2, .product-box-add-to-cart-button) {
+        transition: none;
+        transform: none;
+    }
+}
+
+.chapters-footer-cat {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(.85rem, 4vw, 2.25rem);
+    padding: .75rem 0;
+}
+.chapters-footer-cat img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #eef0e5;
+}
+.chapters-footer-cat span {
+    width: 19px;
+    height: 20px;
+    background: var(--chapters-paw-print);
+    opacity: .65;
+    rotate: -30deg;
+}
+.chapters-footer-cat span:last-child { rotate: 30deg; }
+.chapters-review-reaction {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+    margin-block-start: .75rem;
+    color: #415844;
+}
+.chapters-cat-reaction {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .25rem .7rem .25rem .3rem;
+    border: 1px solid #aebe9c;
+    border-radius: 999px;
+    background: #edf0e4;
+    color: #304632;
+    cursor: pointer;
+}
+.chapters-cat-reaction img {
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fffaf0;
+}
+.chapters-cat-reaction:hover, .chapters-cat-reaction:focus-visible {
+    background: #dfe8d4;
+}
+.chapters-cat-reaction.is-reacting img { animation: chapters-cat-bounce .35s ease-out; }
+@keyframes chapters-cat-bounce {
+    45% { transform: translateY(-5px) rotate(-10deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .chapters-cat-reaction.is-reacting img { animation: none; }
+}
+
+.chapters-storefront .header-links :is(.ico-wishlist, #topcartlink a) {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding-inline: .45rem;
+    background: none;
+    color: #304b36;
+}
+.chapters-header-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+.chapters-header-cart-icon {
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#chapters-product-reviews .chapters-review-heading {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin-block: 0 1rem;
+}
+.chapters-review-heading img {
+    object-fit: cover;
+    border: 2px solid #c9d4be;
+    border-radius: 50%;
+    background: #e7eddf;
+}
+#chapters-product-reviews .chapters-review-heading .title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #304b36;
+}
+#chapters-product-reviews .form-fields {
+    padding: clamp(1rem, 3vw, 1.8rem);
+}
+#chapters-product-reviews .form-fields .inputs,
+#chapters-product-reviews .review-rating {
+    max-width: 41rem;
+    margin: 0 auto 1rem;
+    text-align: start;
+}
+#chapters-product-reviews .form-fields .inputs label {
+    display: block;
+    width: auto;
+    text-align: start;
+    margin-bottom: .35rem;
+}
+#chapters-product-reviews .form-fields .inputs :is(input, textarea) {
+    width: calc(100% - 1.2rem);
+    border: 1px solid var(--store-border);
+    border-radius: .6rem;
+}
+#chapters-product-reviews .form-fields textarea { min-height: 7rem; }
+#chapters-product-reviews .review-rating .rating-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    flex-wrap: wrap;
+}
+
+
+.chapters-header-action-icon, .chapters-header-cart-icon {
+    display: block;
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+    color: #304b36;
+    fill: currentColor;
+    stroke: none;
+}
+.chapters-storefront .header-links .ico-wishlist .chapters-wishlist-cat-face,
+.chapters-cat-score .is-filled .chapters-wishlist-cat-face {
+    fill: currentColor;
+}
+.chapters-storefront .header-links .ico-wishlist .chapters-wishlist-cat-features,
+.chapters-cat-score .is-filled .chapters-wishlist-cat-features {
+    stroke: #f8f8ef;
+}
+#chapters-product-reviews .chapters-cat-rating, .chapters-cat-score {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .2rem;
+    color: #304b36;
+}
+#chapters-product-reviews .chapters-cat-rating input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+}
+#chapters-product-reviews .chapters-cat-rating label {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: clamp(1.7rem, 7vw, 2.5rem);
+    block-size: 2.5rem;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+}
+.chapters-cat-rating label:focus-within, .chapters-cat-rating input:focus-visible + label {
+    outline: 2px solid #304b36;
+    border-radius: .35rem;
+}
+.chapters-cat-rating input:checked + label .chapters-wishlist-cat-face,
+.chapters-cat-rating label:has(~ input:checked) .chapters-wishlist-cat-face {
+    fill: currentColor;
+}
+.chapters-cat-rating input:checked + label .chapters-wishlist-cat-features,
+.chapters-cat-rating label:has(~ input:checked) .chapters-wishlist-cat-features {
+    stroke: #f8f8ef;
+}

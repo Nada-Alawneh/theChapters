@@ -1,0 +1,195 @@
+@using Nop.Core.Domain.Catalog
+@using Nop.Web.Factories
+@inject ICatalogModelFactory catalogModelFactory
+
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AppendPageCssClassParts("html-home-page");
+    NopHtml.AppendCssFileParts("~/lib_npm/swiper/swiper-bundle.min.css");
+    NopHtml.AddCssFileParts("~/Themes/TheChapters/Content/css/home.css");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Themes/TheChapters/Content/js/home.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/swiper/swiper-bundle.min.js");
+
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var headline = arabic ? "لكلّ حياة صغيرة حكاية" : "Every little life has a story";
+    var browse = arabic ? "تسوّقي حسب الفصل" : "Shop by chapter";
+    var intro = arabic
+        ? "من أول يوم بالبيت لذكريات العمر. اختاري لقطّتك مستلزمات وألعاب وهدايا تناسب فصلها."
+        : "From the first day home to the memories you keep. Find essentials, toys and keepsakes for your cat’s chapter.";
+    var chapters = await catalogModelFactory.PrepareHomepageCategoryModelsAsync();
+    var adoptionUrl = Url.Content("~/adopt");
+    var theme = "~/Themes/TheChapters/Content/";
+    var descriptions = new Dictionary<int, string>
+    {
+        [1] = arabic ? "أول سرير، أول لعبة، وأول وجبة بالبيت." : "The first bed, first toy and first meal at home.",
+        [2] = arabic ? "ألعاب وأدوات لقطط بتحب تكتشف كل زاوية." : "Play and enrichment for curious cats.",
+        [3] = arabic ? "بطانيات وأماكن هادية للقيلولة." : "Soft blankets and quiet spots for naps.",
+        [4] = arabic ? "تذكارات وهدايا لكل اللحظات اللي بتضل." : "Keepsakes for the moments that stay with you."
+    };
+    var playMeow = arabic ? "اسمعي المواء" : "Hear a meow";
+    var playPurr = arabic ? "اسمعي الخرخرة" : "Hear a purr";
+    var qatPhotos = new[]
+    {
+        new { File = "qatayef-studio-curled.jpg", Alt = arabic ? "قطايف متكوّرة وكفّها تحت دقنها" : "Qatayef curled up with her paw under her chin" },
+        new { File = "qatayef-studio-tilt.jpg", Alt = arabic ? "قطايف مايلة راسها بفضول" : "Qatayef tilting her head" },
+        new { File = "qatayef-studio-sleepy.jpg", Alt = arabic ? "قطايف ناعسة ومخبّية كفوفها" : "Sleepy Qatayef with her paws tucked in" },
+        new { File = "qatayef-studio-roll.jpg", Alt = arabic ? "قطايف متقلّبة على جنبها وكفوفها مرفوعة" : "Qatayef rolling onto her side with her paws up" },
+        new { File = "qatayef-studio-paw.jpg", Alt = arabic ? "قطايف بتنظّف حالها ورجلها مرفوعة" : "Qatayef grooming with one paw in the air" },
+        new { File = "qatayef-studio-stretch.jpg", Alt = arabic ? "قطايف بتمدّد كفوفها لقدّام" : "Qatayef stretching her front paws forward" }
+    };
+
+    var primaryPhoto = qatPhotos[0];
+    var ageRanges = new Dictionary<int, string>
+    {
+        [1] = arabic ? "أقل من ٤ أشهر" : "Under 4 months",
+        [2] = arabic ? "٤–١١ شهر" : "4–11 months",
+        [3] = arabic ? "سنة إلى أقل من ٨ سنين" : "1–7 years",
+        [4] = arabic ? "٨ سنين وفوق" : "8+ years"
+    };
+
+    NopHtml.AddMetaDescriptionParts(intro);
+}
+
+<div class="page home-page chapters-home" data-chapters-home
+     data-audio-error="@(arabic ? "الصوت ما اشتغل. جرّبي مرة ثانية." : "The sound couldn’t play. Try again.")">
+    <div class="chapters-paw-trail" data-home-paw-trail aria-hidden="true">
+        <div class="chapters-home-cat-walker" data-home-cat-walker hidden>
+            <img src="@Url.Content(theme + "images/cats/qatayef-scroll-walk.png")" alt="" width="448" height="200" draggable="false" />
+        </div>
+        @for (var step = 0; step < 26; step++)
+        {
+            <span class="chapters-paw-mark"></span>
+        }
+    </div>
+
+    <section class="chapters-hero" aria-labelledby="chapters-hero-title">
+        <div class="chapters-hero-copy">
+            <h1 id="chapters-hero-title">@headline</h1>
+            <p>@intro</p>
+            <div class="chapters-home-actions">
+                <a class="chapters-action" href="#chapters-collections">@browse</a>
+                <button class="chapters-sound" type="button" data-cat-sound="@Url.Content(theme + "audio/cat-meow.ogg")" aria-pressed="false" hidden>
+                    <span aria-hidden="true">♪</span> @playMeow
+                </button>
+            </div>
+        </div>
+        <div class="chapters-home-hero-photo">
+            <video class="chapters-hero-img chapters-hero-video" data-hero-video muted loop playsinline preload="metadata"
+                   aria-label="@(arabic ? "فيديو لقطّة تستريح قرب الشباك" : "Video of a cat resting by a window")">
+                <source src="@Url.Content(theme + "video/cat-by-the-window.mp4")" type="video/mp4" />
+            </video>
+        </div>
+    </section>
+
+    <section class="chapters-collections" id="chapters-collections" aria-labelledby="chapters-collections-title">
+        <header class="chapters-section-title" data-home-reveal>
+            <h2 id="chapters-collections-title">@(arabic ? "أيّ فصل عم تعيشه قطّتك؟" : "What chapter is your cat in?")</h2>
+            @if (chapters.Any(chapter => ageRanges.ContainsKey(chapter.Id)))
+            {
+                <nav class="chapters-age-guide" aria-label="@(arabic ? "تسوّقي حسب عمر قطّتك" : "Shop by your cat’s age")">
+                    <strong>@(arabic ? "كم عمر بسّتك؟" : "How old is your cat?")</strong>
+                    @foreach (var chapter in chapters)
+                    {
+                        if (ageRanges.TryGetValue(chapter.Id, out var ageRange))
+                        {
+                            <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = chapter.SeName }))">@ageRange</a>
+                        }
+                    }
+                </nav>
+            }
+
+        </header>
+        <div class="chapters-grid">
+            @foreach (var chapter in chapters)
+            {
+                var photo = ChapterCatPhotos.ForChapter(chapter.Id);
+                var audio = chapter.Id == 3 || chapter.Id == 4 ? "cat-purr.ogg" : "cat-meow.ogg";
+                var soundLabel = audio == "cat-purr.ogg" ? playPurr : playMeow;
+                <article class="chapters-home-card" data-home-reveal>
+                    <a class="chapters-card @(photo is not null ? "has-cat-portrait" : "")" href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = chapter.SeName }))">
+                        @if (photo is not null)
+                        {
+                            <img src="@Url.Content(photo.AssetPath)" alt="" width="@photo.Width" height="@photo.Height" loading="lazy" />
+                        }
+                        <div class="chapters-card-caption">
+                            <div>
+                                <h3 dir="auto">@chapter.Name</h3>
+                                @if (photo is not null)
+                                {
+                                    <span class="chapters-photo-caption">@photo.GetCaption(arabic)</span>
+                                }
+                                @if (descriptions.TryGetValue(chapter.Id, out var description))
+                                {
+                                    <p>@description</p>
+                                }
+                            </div>
+                            <span class="chapters-card-arrow" aria-hidden="true">→</span>
+                        </div>
+                    </a>
+                    @if (photo is not null)
+                    {
+                        <button class="chapters-sound chapters-card-sound" type="button" data-cat-sound="@Url.Content(theme + "audio/" + audio)"
+                                aria-label="@soundLabel — @chapter.Name" title="@soundLabel" aria-pressed="false" hidden>♪</button>
+                    }
+                </article>
+            }
+            <article class="chapters-home-card chapters-home-adoption" data-home-reveal>
+                <a class="chapters-card has-cat-portrait" href="@adoptionUrl">
+                    <img src="@Url.Content(theme + "images/cats/adoption-together.jpg")" alt="" width="768" height="512" loading="lazy" />
+                    <div class="chapters-card-caption">
+                        <div>
+                            <h3>@(arabic ? "الفصل ٠٥ — بيت جديد" : "Chapter 05 – A Home of Their Own")</h3>
+                            <span class="chapters-photo-caption">@(arabic ? "تبنّي مجاني" : "Free adoption")</span>
+                            <p>@(arabic ? "تعرّفي على البسس وقدّمي طلب مع تعهّد رعاية." : "Meet the cats and apply with a signed care pledge.")</p>
+                        </div>
+                        <span class="chapters-card-arrow" aria-hidden="true">→</span>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </section>
+
+    @await Component.InvokeAsync(typeof(ChapterProductCarouselViewComponent))
+
+    <section class="chapters-home-qatayef" aria-labelledby="chapters-home-qatayef-title" data-home-reveal>
+        <div class="chapters-qatayef-album" data-qatayef-album>
+            <figure class="chapters-qatayef-frame">
+                <img data-qatayef-feature src="@Url.Content(theme + "images/cats/" + primaryPhoto.File)" alt="@primaryPhoto.Alt"
+                     width="508" height="508" loading="lazy" />
+            </figure>
+            <div class="chapters-qatayef-thumbnails">
+                @for (var index = 0; index < qatPhotos.Length; index++)
+                {
+                    var photo = qatPhotos[index];
+                    var source = Url.Content(theme + "images/cats/" + photo.File);
+                    <button type="button" data-qatayef-photo="@source" data-photo-alt="@photo.Alt"
+                            aria-label="@photo.Alt"
+                            aria-pressed="@(index == 0 ? "true" : "false")" disabled>
+                        <img src="@source" alt="" width="508" height="508" loading="lazy" />
+                    </button>
+                }
+            </div>
+            <button type="button" class="chapters-qatayef-playback" data-qatayef-playback
+                    data-play-label="@(arabic ? "شغّلي عرض الصور" : "Play slideshow")"
+                    data-pause-label="@(arabic ? "وقّفي عرض الصور" : "Pause slideshow")" aria-pressed="false" hidden>
+                @(arabic ? "شغّلي عرض الصور" : "Play slideshow")
+            </button>
+
+        </div>
+        <div class="chapters-qatayef-intro">
+            <h2 id="chapters-home-qatayef-title">@(arabic ? "تعرّفي على قطايف" : "Meet Qatayef")</h2>
+            <p>@(arabic ? "اسأليها بالعربي أو الإنجليزي عن منتجات تناسب عمر قطّتك، عن ميزانيتك، أو وين وصل طلبك." : "Ask in Arabic or English for ideas that fit your cat’s age and your budget, or check where your order is.")</p>
+            <div class="chapters-home-actions">
+                <button class="chapters-action" type="button" data-home-chat hidden>@(arabic ? "احكي مع قطايف" : "Chat with Qatayef")</button>
+                <button class="chapters-sound" type="button" data-cat-sound="@Url.Content(theme + "audio/cat-purr.ogg")" aria-pressed="false" hidden>
+                    <span aria-hidden="true">♪</span> @playPurr
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <p role="status" class="chapters-audio-status" hidden></p>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeProducts })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBottom })
+</div>
+

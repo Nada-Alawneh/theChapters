@@ -1,0 +1,43 @@
+﻿<header class="header">
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+    @*Bloom row 1: thin blush announcement bar - contact link, announcement zone (centred), selectors*@
+    <div class="bloom-topbar">
+        <div class="bloom-container bloom-topbar__inner">
+            <div class="bloom-topbar__links">
+                <a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)"><span class="bloom-icon bloom-icon--message" aria-hidden="true"></span>@T("ContactUs")</a>
+            </div>
+            <div class="bloom-topbar__note">
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_header_topbar" })
+            </div>
+            <div class="header-selectors-wrapper">
+                @await Component.InvokeAsync(typeof(TaxTypeSelectorViewComponent))
+                @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+                @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderSelectors })
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    @*Bloom row 2: search - centred logo - account / wishlist / cart. It keeps the class header-upper:
+      the flyout cart script of HeaderLinks binds to '.header-upper' for #topcartlink and #flyout-cart*@
+    <div class="header-upper header-lower bloom-mainbar">
+        <div class="bloom-container bloom-mainbar__inner">
+            <button type="button" class="bloom-menu-button" aria-controls="bloom-drawer" aria-expanded="false">
+                <span class="bloom-icon bloom-icon--menu" aria-hidden="true"></span>
+                <span class="bloom-sr">@T("Menu")</span>
+            </button>
+            <div role="search" class="search-box store-search-box">
+                @await Component.InvokeAsync(typeof(SearchBoxViewComponent))
+            </div>
+            <div class="header-logo">
+                @await Component.InvokeAsync(typeof(LogoViewComponent))
+            </div>
+            <div class="header-links-wrapper">
+                @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+                @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</header>

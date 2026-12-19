@@ -1,0 +1,74 @@
+@inject Nop.Core.IWorkContext chatWorkContext
+@inject Nop.Services.Customers.ICustomerService chatCustomerService
+
+@{
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var role = arabic ? "مساعدة التسوّق" : "Shopping assistant";
+    var open = arabic ? "احكي مع قطايف" : "Chat with Qatayef";
+    var ask = arabic ? "اسأليني" : "Ask me";
+    var mascot = Url.Content("~/Themes/TheChapters/Content/images/cats/qatayef-portrait.png");
+    var motion = Url.Content("~/Themes/TheChapters/Content/images/cats/qatayef-motion.png");
+    var gestures = Url.Content("~/Themes/TheChapters/Content/images/cats/qatayef-gestures.png");
+    var close = arabic ? "إغلاق المحادثة" : "Close chat";
+    var currentChatCustomer = await chatWorkContext.GetCurrentCustomerAsync();
+    var chatScope = await chatCustomerService.IsRegisteredAsync(currentChatCustomer)
+        ? $"customer-{currentChatCustomer.Id}" : "guest";
+    var clear = arabic ? "مسح المحادثة" : "Clear chat";
+    var addLabel = arabic ? "أضيفي للسلة" : "Add to cart";
+    var addMessage = arabic ? "ضيفي {product} عالسلة" : "Add {product} to my cart";
+    var send = arabic ? "إرسال" : "Send";
+    var prompt = arabic ? "اكتبي سؤالك هون" : "Ask a question";
+    var waiting = arabic ? "لحظة، عم أراجع معلومات المتجر…" : "Checking the store…";
+    var error = arabic ? "تعذّر الرد هسا. جرّبي مرة ثانية." : "Couldn't reply right now. Please try again.";
+    var greeting = arabic ? "أهلًا! أنا قطايف. بقدر أساعدك تلاقي منتج وتضيفيه للسلة أو تتابعي طلبك." : "Hi, I am Qatayef! I can help you find products, add them to your cart or check an order.";
+    var suggestion = arabic ? "شو بتنصحيني لقطّة جديدة بميزانية 25 دينار؟" : "What do you recommend for a new cat on a 25 JOD budget?";
+    var track = arabic ? "وين وصل طلبي؟" : "Where is my order?";
+}
+<div class="chapters-assistant" data-chapter-assistant data-language="@(arabic ? "ar" : "en")"
+     data-endpoint="@Url.Content("~/chapters-assistant/ask")" data-waiting="@waiting" data-error="@error"
+     data-scope="@chatScope" data-add-label="@addLabel" data-add-message="@addMessage">
+    <button class="chapters-assistant-toggle" type="button" aria-label="@open" aria-expanded="false" aria-controls="chapters-chat-panel">
+        <span class="chapters-assistant-mascot" aria-hidden="true">
+            <span class="chapters-cat-frame chapters-cat-idle">
+                <img src="@motion" alt="" width="1536" height="176" draggable="false" />
+            </span>
+            <span class="chapters-cat-frame chapters-cat-blink">
+                <img src="@motion" alt="" width="1536" height="176" draggable="false" />
+            </span>
+            <span class="chapters-cat-frame chapters-cat-walk">
+                <img src="@motion" alt="" width="1536" height="176" draggable="false" />
+            </span>
+            <span class="chapters-cat-frame chapters-cat-gestures">
+                <img src="@gestures" alt="" width="1536" height="176" draggable="false" />
+            </span>
+        </span>
+        <span class="chapters-assistant-label">@ask</span>
+    </button>
+    <section id="chapters-chat-panel" class="chapters-chat-panel" aria-labelledby="chapters-chat-title" hidden>
+        <div class="chapters-chat-header">
+            <div class="chapters-chat-identity">
+                <img class="chapters-chat-avatar" src="@mascot" alt="" width="48" height="48" />
+                <div>
+                    <h2 id="chapters-chat-title" dir="auto">@(arabic ? "قطايف" : "Qatayef")</h2>
+                    <span>@role</span>
+                </div>
+            </div>
+            <div class="chapters-chat-header-actions">
+                <button class="chapters-chat-clear" type="button">@clear</button>
+                <button class="chapters-chat-close" type="button" aria-label="@close">×</button>
+            </div>
+        </div>
+        <div class="chapters-chat-log" role="log" aria-live="polite" aria-relevant="additions">
+            <p class="chapters-chat-bubble" dir="auto">@greeting</p>
+        </div>
+        <div class="chapters-chat-suggestions">
+            <button type="button">@suggestion</button>
+            <button type="button">@track</button>
+        </div>
+        <form class="chapters-chat-form">
+            @Html.AntiForgeryToken()
+            <input type="text" maxlength="600" required autocomplete="off" dir="auto" aria-label="@prompt" placeholder="@prompt" />
+            <button type="submit">@send</button>
+        </form>
+    </section>
+</div>

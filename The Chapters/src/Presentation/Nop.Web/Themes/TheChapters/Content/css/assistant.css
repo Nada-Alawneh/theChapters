@@ -1,0 +1,323 @@
+.chapters-assistant {
+    position: fixed;
+    z-index: 1020;
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    color: var(--chapters-ink);
+    font: 400 14px/1.5 var(--chapters-sans);
+    text-align: start;
+}
+
+.chapters-assistant [hidden] { display: none; }
+
+.chapters-assistant button { cursor: pointer; font: inherit; }
+
+.chapters-chat-form button {
+    padding: .65rem .95rem;
+    border: 0;
+    border-radius: .6rem;
+    background: var(--chapters-sage);
+    color: white;
+    font-weight: 600;
+}
+
+.chapters-assistant-toggle {
+    display: grid;
+    justify-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: .9rem;
+    background: transparent;
+    color: var(--chapters-sage-dark);
+}
+
+.chapters-assistant-mascot {
+    --walk-start: -8rem;
+    --cat-routine: 4.8s;
+    --walk-facing: 1;
+    position: relative;
+    display: block;
+    inline-size: clamp(7.2rem, 15vw, 9.5rem);
+    aspect-ratio: 16 / 11;
+    pointer-events: none;
+}
+
+html[dir="rtl"] .chapters-assistant-mascot {
+    --walk-start: 8rem;
+    --walk-facing: -1;
+}
+
+.chapters-assistant-mascot::before {
+    position: absolute;
+    inset: auto 24% 1% 24%;
+    block-size: 10%;
+    border-radius: 50%;
+    background: #2d403236;
+    filter: blur(5px);
+    content: "";
+}
+
+.chapters-cat-frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.chapters-cat-frame img {
+    position: absolute;
+    top: 0;
+    display: block;
+    inline-size: 600%;
+    max-inline-size: none;
+    block-size: 100%;
+    max-block-size: none;
+}
+
+.chapters-cat-idle img { left: -400%; }
+.chapters-cat-blink img { left: -500%; }
+
+.chapters-cat-blink,
+.chapters-cat-gestures,
+.chapters-cat-walk {
+    opacity: 0;
+}
+
+.chapters-cat-walk {
+    scale: var(--walk-facing) 1;
+}
+
+.chapters-assistant-label {
+    position: relative;
+    margin-block-start: -.15rem;
+    padding: .22rem .72rem;
+    border: 1px solid #cdd7c6;
+    border-radius: 2rem;
+    background: #fffcf5;
+    box-shadow: 0 3px 10px #26372720;
+    font-size: .82rem;
+    font-weight: 650;
+}
+
+.chapters-assistant-toggle:hover .chapters-assistant-label,
+.chapters-assistant-toggle:focus-visible .chapters-assistant-label {
+    background: var(--chapters-sage);
+    color: white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .chapters-cat-blink { animation: chapters-cat-blink 6s step-end infinite; }
+    .is-performing .chapters-cat-idle { animation: chapters-cat-rest var(--cat-routine) both; }
+    .is-performing .chapters-cat-blink { animation: none; }
+    .is-performing .chapters-cat-walk {
+        pointer-events: auto;
+        animation: chapters-cat-pace var(--cat-routine) linear both;
+    }
+    .is-performing .chapters-cat-walk img { animation: chapters-cat-stride .76s step-end infinite; }
+    .is-performing .chapters-cat-gestures { animation: chapters-cat-gesture-visibility var(--cat-routine) linear both; }
+    .is-performing .chapters-cat-gestures img { animation: chapters-cat-poses var(--cat-routine) step-end both; }
+}
+
+@keyframes chapters-cat-pace {
+    0% { opacity: .35; translate: var(--walk-start) 0; visibility: visible; }
+    5% { opacity: 1; }
+    41% { opacity: 1; translate: 0 0; }
+    45%, 100% { opacity: 0; translate: 0 0; visibility: hidden; }
+}
+
+@keyframes chapters-cat-stride {
+    0%, 100% { left: 0; }
+    25% { left: -100%; }
+    50% { left: -200%; }
+    75% { left: -300%; }
+}
+
+@keyframes chapters-cat-gesture-visibility {
+    0%, 40% { opacity: 0; scale: var(--walk-facing) 1; }
+    45%, 72% { opacity: 1; scale: var(--walk-facing) 1; }
+    75% { opacity: 0; }
+    76% { opacity: 0; scale: 1; }
+    79%, 94% { opacity: 1; scale: 1; }
+    100% { opacity: 0; scale: 1; }
+}
+
+@keyframes chapters-cat-poses {
+    0%, 72% { left: 0; }
+    47% { left: -100%; }
+    53% { left: -200%; }
+    66% { left: -300%; }
+    76%, 92% { left: -400%; }
+    83%, 100% { left: -500%; }
+}
+
+@keyframes chapters-cat-rest {
+    0%, 72% { opacity: 0; }
+    75% { opacity: 1; }
+    79%, 94% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+@keyframes chapters-cat-blink {
+    0%, 62%, 67%, 100% { opacity: 0; }
+    64%, 66% { opacity: 1; }
+}
+
+
+.chapters-chat-identity {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    color: white;
+}
+
+.chapters-chat-identity span { font-size: .79rem; color: #eef1e9; }
+
+.chapters-chat-avatar {
+    display: block;
+    border: 2px solid #f2f1e6;
+    border-radius: 50%;
+    background: #e5eddc;
+    object-fit: cover;
+}
+
+.chapters-assistant.is-thinking .chapters-chat-avatar {
+    animation: chapters-cat-thinking 1.35s ease-in-out infinite;
+}
+
+@keyframes chapters-cat-thinking {
+    0%, 100% { transform: rotate(0); }
+    50% { transform: translateY(-2px) rotate(-7deg); }
+}
+
+@media (max-width: 480px) {
+    .chapters-assistant-mascot { --walk-start: -5rem; }
+    html[dir="rtl"] .chapters-assistant-mascot { --walk-start: 5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chapters-assistant.is-thinking .chapters-chat-avatar { animation: none; }
+}
+
+.chapters-chat-panel {
+    display: flex;
+    width: min(25rem, calc(100vw - 2rem));
+    height: min(34rem, calc(100dvh - 2rem));
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--chapters-line);
+    border-radius: .95rem;
+    background: var(--chapters-cream);
+    box-shadow: 0 12px 35px #1d2b2330;
+}
+
+.chapters-chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .8rem 1rem;
+    background: var(--chapters-sage);
+}
+
+.chapters-chat-header h2 { color: white; font-size: 1rem; font-weight: 600; }
+
+.chapters-chat-close {
+    inline-size: 2rem;
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 1.4rem !important;
+}
+
+.chapters-chat-log {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .6rem;
+    overflow-y: auto;
+    padding: .9rem;
+}
+
+.chapters-chat-bubble {
+    max-inline-size: 93%;
+    padding: .55rem .7rem;
+    border-radius: .55rem;
+    background: #eaeadd;
+    overflow-wrap: anywhere;
+}
+
+.chapters-chat-bubble.is-user { align-self: flex-end; background: #e3ebda; }
+
+.chapters-chat-card {
+    display: grid;
+    width: 100%;
+    gap: .15rem;
+    padding: .55rem .7rem;
+    border: 1px solid var(--chapters-line);
+    border-radius: .55rem;
+    background: #fff;
+    color: var(--chapters-sage-dark);
+}
+
+.chapters-chat-card span { font-size: .8rem; color: var(--chapters-muted); }
+
+.chapters-chat-suggestions,
+.chapters-chat-form { display: flex; flex-wrap: wrap; gap: .35rem; padding: .5rem .7rem; }
+
+.chapters-chat-suggestions button {
+    padding: .3rem .5rem;
+    border: 1px solid var(--chapters-line);
+    border-radius: .5rem;
+    background: #fff;
+    color: var(--chapters-sage-dark);
+    text-align: start;
+    font-size: .75rem;
+}
+
+.chapters-chat-form { flex-wrap: nowrap; border-block-start: 1px solid var(--chapters-line); }
+
+.chapters-chat-form input {
+    min-inline-size: 0;
+    flex: 1;
+    border-radius: .5rem;
+    color: var(--chapters-ink);
+}
+
+.chapters-chat-form button:disabled { opacity: .65; cursor: progress; }
+.chapters-assistant :is(button, input, a):focus-visible { outline: 2px solid #916a3e; outline-offset: 2px; }
+
+.chapters-chat-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    gap: .3rem;
+}
+
+.chapters-assistant .chapters-chat-clear {
+    padding: .36rem .6rem;
+    border: 1px solid #c3d1bf8f;
+    border-radius: .5rem;
+    background: transparent;
+    color: #fff;
+    font-size: .75rem;
+}
+
+.chapters-assistant .chapters-chat-clear:hover { background: #ffffff22; }
+.chapters-chat-card-row { display: grid; gap: .2rem; }
+.chapters-chat-card-row .chapters-chat-card { margin-block-end: 0; }
+
+.chapters-assistant .chapters-chat-card-add {
+    justify-self: start;
+    margin-block: .15rem .45rem;
+    padding: .4rem .75rem;
+    border: 1px solid #cdd7c6;
+    border-radius: .5rem;
+    background: #e5eddc;
+    color: #2d4032;
+    font-size: .82rem;
+    font-weight: 650;
+}
+
+.chapters-assistant .chapters-chat-card-add:hover { background: #d3e3cc; }
+

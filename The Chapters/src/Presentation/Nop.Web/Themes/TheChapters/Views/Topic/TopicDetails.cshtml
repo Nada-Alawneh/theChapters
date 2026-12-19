@@ -1,0 +1,128 @@
+@model TopicModel
+@using Nop.Core.Domain.Seo
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Helpers
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+
+@{
+    var isPopup = ViewBag.IsPopup ?? false;
+    if (!isPopup)
+    {
+        Layout = "_ColumnsOne";
+    }
+
+    var photo = Model.SystemName switch
+    {
+        "AboutUs" => ChapterCatPhotos.Hero,
+        "ShippingInfo" => ChapterCatPhotos.ForChapter(1),
+        "PrivacyInfo" => ChapterCatPhotos.ForChapter(4),
+        "ConditionsOfUse" => ChapterCatPhotos.ForChapter(2),
+        _ => null
+    };
+
+    if (isPopup || Model.IsPasswordProtected || photo is null)
+    {
+        @await Html.PartialAsync("~/Views/Topic/TopicDetails.cshtml", Model)
+        return;
+    }
+
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var title = Model.SystemName switch
+    {
+        "AboutUs" => arabic ? "حكايتنا" : "About The Chapters",
+        "ShippingInfo" => arabic ? "الشحن والدفع والخصومات" : "Shipping, payment & discounts",
+        "PrivacyInfo" => arabic ? "خصوصيتك" : "Privacy notice",
+        _ => arabic ? "شروط الاستخدام" : "Conditions of use"
+    };
+    NopHtml.AddTitleParts(string.IsNullOrEmpty(Model.MetaTitle) ? title : Model.MetaTitle);
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var topicUrl = (await NopUrl.RouteGenericUrlAsync<Topic>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(topicUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+    NopHtml.AppendPageCssClassParts("html-topic-page");
+}
+
+<div class="page chapters-editorial">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
+    <div class="chapters-editorial-layout chapters-editorial-@Model.SystemName">
+        <div class="chapters-editorial-content">
+            <h1>@title</h1>
+            @switch (Model.SystemName)
+            {
+                case "AboutUs":
+                    <p>@(arabic ? "حكاية متجر بدأ من حبّ البسس، ومن فكرة إن الرفق فيها جزء من الرعاية اليومية." : "A shop that began with a love of cats and the belief that kindness belongs in their everyday care.")</p>
+                    <a class="chapters-action" href="#chapters-founder-story">@(arabic ? "اقرئي الحكاية" : "Read our story")</a>
+                    break;
+                case "ShippingInfo":
+                    <section id="delivery" class="chapters-detail-card">
+                        <h2>@(arabic ? "الشحن داخل الأردن" : "Delivery in Jordan")</h2>
+                        <dl class="chapters-delivery-list">
+                            <div><dt>@(arabic ? "اقتصادي" : "Economy")</dt><dd>@(arabic ? "٢٫٥٠ د.أ. · ٣–٥ أيام عمل" : "2.50 JOD · 3–5 business days")</dd></div>
+                            <div><dt>@(arabic ? "عادي" : "Standard")</dt><dd>@(arabic ? "٣ د.أ. · ٢–٣ أيام عمل" : "3 JOD · 2–3 business days")</dd></div>
+                            <div><dt>@(arabic ? "سريع" : "Express")</dt><dd>@(arabic ? "٥ د.أ. · ١–٢ يوم عمل" : "5 JOD · 1–2 business days")</dd></div>
+                        </dl>
+                        <small>@(arabic ? "المدد تقديرية، والشحن تجريبي." : "Estimated times for simulated delivery.")</small>
+                    </section>
+                    <section id="payment" class="chapters-detail-card">
+                        <h2>@(arabic ? "الدفع التجريبي" : "Demo payment")</h2>
+                        <ul class="chapters-detail-list">
+                            <li>@(arabic ? "الدفع عبر بيئة باي بال التجريبية. استخدمي بطاقة اختبار، وما بينخصم منك مبلغ حقيقي." : "Pay with a test card through PayPal Sandbox. No real money is charged.")</li>
+                        </ul>
+                    </section>
+                    <section id="discounts" class="chapters-detail-card">
+                        <h2>@(arabic ? "كود واحد لكل سلة" : "One discount code per cart")</h2>
+                        <dl class="chapters-delivery-list">
+                            <div><dt><code dir="ltr">ANYCHAPTERDISCOUNT</code></dt><dd>@(arabic ? "خصم دينارين على منتجات كل الفصول" : "2 JOD off products from every chapter")</dd></div>
+                            <div><dt><code dir="ltr">COZY3</code></dt><dd>@(arabic ? "خصم ٣ د.أ. على المنتجات" : "3 JOD off products")</dd></div>
+                        </dl>
+                    </section>
+                    break;
+
+                case "PrivacyInfo":
+                    <section class="chapters-detail-card">
+                        <h2>@(arabic ? "حسابك وطلباتك" : "Your account and orders")</h2>
+                        <div>@(arabic ? "بيانات حسابك بتساعدك تسجّلي الدخول وتشوفي طلباتك." : "Account details let you sign in and view your own orders.")</div>
+                    </section>
+                    <section class="chapters-detail-card">
+                        <h2>@(arabic ? "ملف قطّتك" : "Your cat’s profile")</h2>
+                        <div>@(arabic ? "معلومات قطّتك وصورتها بينحفظوا مع حسابك." : "Your cat’s details and photo are saved with your account.")</div>
+                    </section>
+                    <small>@(arabic ? "استخدمي بيانات وعنوان تجريبيين عند الدفع." : "Use sample account and address details at demo checkout.")</small>
+                    break;
+
+                case "ConditionsOfUse":
+                    <ul class="chapters-detail-list chapters-story-list">
+                        <li>@(arabic ? "متجر لمشروع جامعي" : "A course project storefront")</li>
+                        <li>@(arabic ? "الطلب والدفع والتوصيل محاكاة" : "Simulated orders, payments and delivery")</li>
+                        <li>@(arabic ? "استخدمي بيانات تجريبية وقت الطلب" : "Use sample details at checkout")</li>
+                    </ul>
+                    break;
+            }
+        </div>
+        <figure class="chapters-editorial-portrait">
+            <img src="@Url.Content(photo.AssetPath)" alt="@photo.GetCaption(arabic)" width="@photo.Width" height="@photo.Height" />
+        </figure>
+    </div>
+    @if (Model.SystemName == "AboutUs")
+    {
+        <div id="chapters-founder-story" class="chapters-founder-story">
+            @Html.Raw(Model.Body)
+            <nav class="chapters-story-links" aria-label="@(arabic ? "روابط المتجر" : "Explore the store")">
+                <a class="chapters-action" href="@NopUrl.RouteUrl(NopRouteNames.General.HOMEPAGE)#chapters-collections">@(arabic ? "تسوّقي حسب الفصل" : "Shop by chapter")</a>
+                <a class="chapters-review-link" href="@Url.RouteUrl("ChapterAdoption")">@(arabic ? "تعرّفي على فصل التبنّي" : "Explore adoption")</a>
+            </nav>
+            <details class="chapters-audio-credits">
+                <summary>@(arabic ? "مصادر تسجيلات أصوات البسس" : "Cat recording credits")</summary>
+                <p><a href="https://commons.wikimedia.org/wiki/File:Meow.ogg">Silas’s meow</a> · Dan Crosby · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a><br />
+                   <a href="https://commons.wikimedia.org/wiki/File:Purring_cat.oga">Purring cat</a> · Mysid · @(arabic ? "ملكية عامة" : "Public domain")</p>
+            </details>
+        </div>
+    }
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsBottom, additionalData = Model })
+</div>
+
+

@@ -1,0 +1,45 @@
+@using Nop.Core.Domain.Catalog
+@model IReadOnlyList<ProductOverviewModel>
+
+@{
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var previous = arabic ? "المنتج السابق" : "Previous product";
+    var next = arabic ? "المنتج التالي" : "Next product";
+    var pause = arabic ? "إيقاف الحركة" : "Pause carousel";
+    var play = arabic ? "تشغيل الحركة" : "Play carousel";
+}
+
+<section class="chapters-product-carousel" aria-labelledby="chapters-product-carousel-title" data-product-carousel>
+    <div class="chapters-product-carousel-heading">
+        <h2 id="chapters-product-carousel-title">@(arabic ? "اختيارات من المتجر" : "From the shop")</h2>
+        <div class="chapters-product-carousel-controls" data-carousel-controls hidden>
+            <button type="button" data-carousel-playback data-play-label="@play" data-pause-label="@pause" aria-label="@pause">Ⅱ</button>
+            <button type="button" data-carousel-prev aria-label="@previous"><span aria-hidden="true">←</span></button>
+            <button type="button" data-carousel-next aria-label="@next"><span aria-hidden="true">→</span></button>
+        </div>
+    </div>
+    <div class="swiper" data-carousel-viewport>
+        <div class="swiper-wrapper">
+            @foreach (var product in Model)
+            {
+                var picture = product.PictureModels.FirstOrDefault();
+                var productUrl = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = product.SeName });
+                <article class="swiper-slide chapters-product-slide">
+                    <a class="chapters-product-card" href="@productUrl">
+                        @if (picture is not null)
+                        {
+                            <img src="@picture.ImageUrl" alt="" width="360" height="360" loading="lazy" decoding="async" />
+                        }
+                        <div class="chapters-product-card-details">
+                            <h3>@product.Name</h3>
+                            @if (!string.IsNullOrEmpty(product.ProductPrice.Price))
+                            {
+                                <span class="chapters-product-card-price" dir="auto">@product.ProductPrice.Price</span>
+                            }
+                        </div>
+                    </a>
+                </article>
+            }
+        </div>
+    </div>
+</section>

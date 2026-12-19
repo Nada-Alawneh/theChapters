@@ -1,0 +1,38 @@
+@inject Nop.Core.IWorkContext chaptersWorkContext
+@inject Nop.Core.IStoreContext chaptersStoreContext
+@inject Nop.Services.Orders.IShoppingCartService chaptersShoppingCart
+
+@{
+    Layout = "_Root.Head";
+    var chaptersCustomer = await chaptersWorkContext.GetCurrentCustomerAsync();
+    var chaptersStore = await chaptersStoreContext.GetCurrentStoreAsync();
+    var savedProducts = await chaptersShoppingCart.GetShoppingCartAsync(chaptersCustomer,
+        Nop.Core.Domain.Orders.ShoppingCartType.Wishlist, chaptersStore.Id, customWishlistId: 0);
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+<div class="master-wrapper-page chapters-storefront" data-chapters-wishlist="@string.Join(",", savedProducts.Select(item => item.ProductId).Distinct())">
+    @await Component.InvokeAsync(typeof(AdminHeaderLinksViewComponent))
+    @{ await Html.RenderPartialAsync("_Header"); }
+    <div class="header-menu">
+        @await Component.InvokeAsync(typeof(MainMenuViewComponent))
+    </div>
+    <main class="master-wrapper-content" id="main">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentBefore })
+
+        @if (IsSectionDefined("Breadcrumb"))
+        {
+            @RenderSection("Breadcrumb") 
+        }
+        <div class="master-column-wrapper">
+            @RenderBody()
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
+    </main>
+    @await Component.InvokeAsync(typeof(FooterViewComponent))
+</div>
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })
+
+@await Html.PartialAsync("_ChapterAssistant")

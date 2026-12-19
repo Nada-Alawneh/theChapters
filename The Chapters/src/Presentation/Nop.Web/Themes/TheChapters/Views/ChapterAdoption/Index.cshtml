@@ -1,0 +1,146 @@
+@model ChapterAdoptionPage
+@{
+    Layout = "_ColumnsOne";
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var title = arabic ? "الفصل ٠٥ — بيت جديد" : "Chapter 05 – A Home of Their Own";
+    var catFolder = "~/Themes/TheChapters/Content/images/cats/";
+    var adopted = ViewBag.AdoptedCats as IReadOnlySet<string> ?? new HashSet<string>();
+    NopHtml.AddTitleParts(title);
+    NopHtml.AddCssFileParts("~/Themes/TheChapters/Content/css/home.css");
+    NopHtml.AddCssFileParts("~/Themes/TheChapters/Content/css/adoption.css");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Themes/TheChapters/Content/js/adoption.js");
+}
+<div class="page chapters-home chapters-adoption">
+    <header class="chapters-adoption-header">
+        <h1>@title</h1>
+        <p>@(arabic ? "اختاري بسّة وتعرّفي عليها لتقدّمي طلب تبنّي مجاني." : "Meet a cat and apply to adopt for free.")</p>
+        <small>@(arabic ? "البسس والطلبات بهالفصل للديمو الجامعي." : "These cats and adoption requests are part of the course demo.")</small>
+    </header>
+    <div class="chapters-grid">
+        @foreach (var cat in Model.Cats)
+        {
+            var isSelected = Model.Selected?.Id == cat.Id;
+            <article class="chapters-home-card">
+                <a class="chapters-card has-cat-portrait" href="@(Url.RouteUrl("ChapterAdoption", new { cat = cat.Id }))#care-pledge"
+                   aria-current="@(isSelected ? "true" : null)">
+                    @if (cat.PortraitPosition is not null)
+                    {
+                        <div class="chapters-adoption-portrait" data-portrait="@cat.PortraitPosition" aria-hidden="true"></div>
+                    }
+                    else
+                    {
+                        <img src="@Url.Content(catFolder + cat.Photo)" alt="" width="768" height="512" loading="lazy" />
+                    }
+                    <div class="chapters-card-caption">
+                        <div>
+                            <h2>@(arabic ? cat.ArabicName : cat.Name)</h2>
+                            <span class="chapters-photo-caption">@(arabic ? $"{cat.ArabicBreed} · العمر بالأشهر: {cat.AgeMonths}" : $"{cat.Breed} · {cat.AgeMonths} months old")</span>
+                            <p>@(arabic ? cat.ArabicDescription : cat.Description)</p>
+                            @if (adopted.Contains(cat.Id))
+                            {
+                                <strong>@(arabic ? "تم التبنّي" : "Adopted")</strong>
+                            }
+                        </div>
+                        <span class="chapters-card-arrow" aria-hidden="true">→</span>
+                    </div>
+                </a>
+            </article>
+        }
+    </div>
+    @if (Model.Selected is not null)
+    {
+        var name = arabic ? Model.Selected.ArabicName : Model.Selected.Name;
+        var oathText = ChapterAdoption.GetOath(arabic);
+        var quietText = arabic ? "ضلّت هادية هالمرة. جرّبي تسلّمي عليها مرة ثانية." : "She stayed quiet this time. Try saying hello again.";
+        var retryText = arabic ? "جرّبي مرة ثانية" : "Try again";
+        <section id="care-pledge" class="chapters-care-pledge" aria-labelledby="care-pledge-title">
+            <h2 id="care-pledge-title">@(arabic ? $"لقاء مع {name}" : $"Meet {name}")</h2>
+            @if (Model.Pledge is not null)
+            {
+                <div class="chapters-adoption-receipt" role="status">
+                    <strong>@ChapterAdoption.GetStatusLabel(Model.Pledge.Status, arabic)</strong>
+                    @if (Model.Pledge.Delivery is { } delivery)
+                    {
+                        <span dir="auto">@delivery.City · @delivery.Address</span>
+                    }
+                    <span dir="auto">@(Model.Pledge.Oath ?? Model.Pledge.Signature)</span>
+                    <a href="@Url.RouteUrl("ChapterCustomerAdoptions")">@(arabic ? "تابعي طلبات التبنّي" : "Track adoption requests")</a>
+                </div>
+            }
+            else if (adopted.Contains(Model.Selected.Id))
+            {
+                <p>@(arabic ? "تم قبول طلب تبنّي هالبسّة. اختاري بسّة ثانية من فوق." : "This cat has an approved adoption request. You can choose another cat above.")</p>
+            }
+            else
+            {
+                @if (!string.IsNullOrEmpty(Model.Error))
+                {
+                    <p role="alert" class="message-error">@Model.Error</p>
+                }
+                <div class="chapters-adoption-flow" data-adoption-flow>
+                    <div class="chapters-adoption-game" data-adoption-game
+                         data-meet-url="@Url.RouteUrl("ChapterAdoptionMeet")"
+                         data-purr="@Url.Content("~/Themes/TheChapters/Content/audio/cat-purr.ogg")"
+                         data-busy="@(arabic ? "عم تتعرّف عليكِ…" : "She’s getting to know you…")"
+                         data-complete="@(arabic ? "خرخرت! ارتاحت معكِ. تقدري هسا تقدّمي طلب التبنّي." : "She purred! She felt at ease with you. You can apply to adopt her.")"
+                         data-quiet="@quietText"
+                         data-retry="@retryText"
+                         data-error="@(arabic ? "اللقاء تعذّر. حدّثي الصفحة وجرّبي مرة ثانية." : "The introduction could not finish. Refresh the page and try again.")">
+                        <div class="chapters-play-floor">
+                            <video data-quiet-cat data-quiet-until="4.5" muted playsinline preload="metadata"
+                                   aria-label="@(arabic ? "بسّة هادية عند الشباك" : "A cat resting by the window")">
+                                <source src="@Url.Content("~/Themes/TheChapters/Content/video/cat-by-the-window.mp4")" type="video/mp4" />
+                            </video>
+                            <video data-playing-cat data-start="3.8" data-purr-at="6.8" muted playsinline preload="metadata"
+                                   poster="@(Model.Selected.PortraitPosition is null ? Url.Content(catFolder + Model.Selected.Photo) : null)"
+                                   aria-label="@(arabic ? "فيديو لقاء مع بسّة" : "Cat introduction video")">
+                                <source src="@Url.Content("~/Themes/TheChapters/Content/video/adoption-play.mp4")" type="video/mp4" />
+                            </video>
+                            @if (Model.Selected.PortraitPosition is not null)
+                            {
+                                <div class="chapters-adoption-portrait chapters-meet-poster" data-portrait="@Model.Selected.PortraitPosition" aria-hidden="true"></div>
+                            }
+                            else
+                            {
+                                <img class="chapters-meet-poster" src="@Url.Content(catFolder + Model.Selected.Photo)" alt="" />
+                            }
+                            <span class="adoption-heart" aria-hidden="true">♡</span>
+                        </div>
+                        <button type="button" class="chapters-action" data-meet-cat hidden="@Model.Purred">@(Model.Met ? retryText : arabic ? "سلّمي عليها" : "Say hello")</button>
+                        <p role="status" data-play-status>@(Model.Purred ? (arabic ? "خرخرت! تقدري تقدّمي الطلب." : "She purred! You can apply now.") : Model.Met ? quietText : null)</p>
+                    </div>
+                    <form asp-route="ChapterAdoptionSign" method="post" class="chapters-adoption-form" data-adoption-form>
+                        <input type="hidden" name="CatId" value="@Model.Selected.Id" />
+                        <div class="chapters-adoption-fields" data-adoption-fields hidden="@(!Model.Purred)">
+                            <h3>@(arabic ? "طلب التبنّي" : "Adoption request")</h3>
+                            @if (Model.Addresses?.Count > 0)
+                            {
+                                <label for="adoptionAddress">@(arabic ? "عنوان التوصيل المحفوظ" : "Saved delivery address")</label>
+                                <select id="adoptionAddress" name="AddressId" required dir="auto">
+                                    <option value="">@(arabic ? "اختاري عنوانك" : "Choose your address")</option>
+                                    @foreach (var address in Model.Addresses)
+                                    {
+                                        <option value="@address.Id" selected="@(address.Id == Model.AddressId)">@address.Label</option>
+                                    }
+                                </select>
+                                <label for="adoptionOath">@(arabic ? "اكتبي جملة التعهّد للتوقيع" : "Type the pledge to sign")</label>
+                                <blockquote id="adoptionOathText" class="chapters-adoption-oath" data-adoption-oath lang="@(arabic ? "ar" : "en")">@oathText</blockquote>
+                                <button type="button" class="chapters-adoption-listen" data-adoption-listen hidden>@(arabic ? "اسمعي التعهّد" : "Listen to the pledge")</button>
+                                <textarea id="adoptionOath" name="Oath" maxlength="180" required rows="2" dir="auto"
+                                          aria-describedby="adoptionOathText adoptionOathHint">@Model.Oath</textarea>
+                                <p id="adoptionOathHint" class="chapters-oath-hint">@(arabic ? "اكتبي الجملة زي ما هي عشان يتفعّل زر التقديم." : "Type the sentence exactly as shown to enable submission.")</p>
+                                <button type="submit" class="chapters-action" data-adoption-submit disabled>@(arabic ? "وقّعي وقدّمي الطلب" : "Sign and submit request")</button>
+                            }
+                            else
+                            {
+                                <p>@(arabic ? "ضيفي عنوان توصيل ورقم هاتف بحسابك، وارجعي لكمّلي طلبك." : "Save a delivery address with a phone number in your account, then return here.")</p>
+                                <a class="chapters-action" href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_ADDRESSES)" target="_blank" rel="noopener">@(arabic ? "عناويني" : "My addresses")</a>
+                                <a href="@(Url.RouteUrl("ChapterAdoption", new { cat = Model.Selected.Id }))#care-pledge">@(arabic ? "حدّثي العناوين" : "Refresh addresses")</a>
+                            }
+                        </div>
+                    </form>
+                </div>
+            }
+        </section>
+    }
+</div>

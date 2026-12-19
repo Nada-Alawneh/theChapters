@@ -1,0 +1,16 @@
+@model ProductReviewHelpfulnessModel
+@{
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+<div class="chapters-review-reaction">
+    <button type="button" class="chapters-cat-reaction"
+            data-review-id="@Model.ProductReviewId"
+            data-vote-url="@Url.RouteUrl(NopRouteNames.Ajax.SET_PRODUCT_REVIEW_HELPFULNESS)"
+            data-meow-url="@Url.Content("~/Themes/TheChapters/Content/audio/cat-meow.ogg")"
+            data-vote-error="@(arabic ? "تعذّر تسجيل التفاعل. جرّبي مرة ثانية." : "Could not react. Please try again.")"
+            aria-label="@(arabic ? "تفاعلي مع المراجعة ببسّة" : "React to this review with a cat")">
+        <img src="@Url.Content("~/Themes/TheChapters/Content/images/cats/qatayef-chat.png")" alt="" width="34" height="34" />
+        <span data-reaction-count>@Model.HelpfulYesTotal</span>
+    </button>
+    <span data-reaction-result role="status"></span>
+</div>

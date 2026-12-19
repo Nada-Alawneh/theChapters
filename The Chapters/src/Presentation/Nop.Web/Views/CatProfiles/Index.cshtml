@@ -1,0 +1,82 @@
+@model CatProfilePage
+@{
+    Layout = "_ColumnsTwo";
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var title = arabic ? "ملف بسّتي" : "My cat";
+    var cat = Model.Cat;
+    var form = Model.Form;
+    NopHtml.AddTitleParts(title);
+    NopHtml.AppendPageCssClassParts("html-account-page");
+}
+
+@section left
+{
+    @await Component.InvokeAsync(typeof(CustomerNavigationViewComponent), new { selectedTabId = CustomerNavigationEnum.CatProfile })
+}
+
+<div class="page account-page chapters-cat-account">
+    <div class="page-title"><h1>@title</h1></div>
+    @if (cat is not null)
+    {
+        var (chapter, slug) = cat.ChapterId switch
+        {
+            1 => ("A New Beginning", "chapter-01-a-new-beginning"),
+            2 => ("Growing Up", "chapter-02-growing-up"),
+            3 => ("The Cozy Days", "chapter-03-the-cozy-days"),
+            _ => ("Forever in Our Story", "chapter-04-forever-in-our-story")
+        };
+        <article class="chapters-pet-card">
+            @if (!string.IsNullOrEmpty(cat.Photo))
+            {
+                <img class="chapters-pet-photo" src="data:image/jpeg;base64,@cat.Photo" alt="@cat.Name" />
+            }
+            <div class="chapters-pet-info">
+                <h2 dir="auto">@cat.Name</h2>
+                <dl>
+                    <div>
+                        <dt>@(arabic ? "العمر بالأشهر" : "Age in months")</dt>
+                        <dd>@cat.AgeMonths</dd>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(cat.Favorite))
+                    {
+                        <div>
+                            <dt>@(arabic ? "بتحب" : "Favorite")</dt>
+                            <dd dir="auto">@cat.Favorite</dd>
+                        </div>
+                    }
+                </dl>
+                <p>@(arabic ? "فصلها الحالي" : "Current chapter") <strong>@chapter</strong></p>
+                <a class="chapters-action" href="@Url.Content("~/" + slug)">@(arabic ? "شوفي منتجات الفصل" : "Shop this chapter")</a>
+                @if (form is null)
+                {
+                    <a class="chapters-edit-pet" href="@Url.RouteUrl("ChapterCatProfile", new { edit = true })#cat-edit">@(arabic ? "عدّلي الملف" : "Edit profile")</a>
+                }
+            </div>
+        </article>
+    }
+    @if (form is not null)
+    {
+        <form class="chapters-pet-form" id="cat-edit" asp-route="ChapterCatProfileSave" method="post" enctype="multipart/form-data">
+            @if (!string.IsNullOrEmpty(Model.Error))
+            {
+                <p class="message-error" role="alert">@Model.Error</p>
+            }
+            <label for="cat-name">@(arabic ? "اسم البسّة" : "Cat name")</label>
+            <input id="cat-name" name="Name" value="@form.Name" maxlength="60" required dir="auto" />
+            <label for="cat-age">@(arabic ? "عمرها بالأشهر" : "Age in months")</label>
+            <input id="cat-age" name="AgeMonths" type="number" min="0" max="360" value="@form.AgeMonths" required />
+            <label for="cat-favorite">@(arabic ? "شو بتحب؟" : "What does your cat love?")</label>
+            <input id="cat-favorite" name="Favorite" value="@form.Favorite" maxlength="100" dir="auto" />
+            <label for="cat-photo">@(arabic ? "صورة البسّة" : "Cat photo")</label>
+            <input id="cat-photo" name="Photo" type="file" accept="image/jpeg,image/png" aria-describedby="cat-photo-help" />
+            <small id="cat-photo-help">@(arabic ? "اختياري. JPG أو PNG، لحد ٤ ميغابايت." : "Optional. JPG or PNG, up to 4 MB.")</small>
+            <div>
+                <button class="chapters-action" type="submit">@(arabic ? "احفظي الملف" : "Save profile")</button>
+                @if (cat is not null)
+                {
+                    <a class="chapters-edit-pet" href="@Url.RouteUrl("ChapterCatProfile")">@(arabic ? "إلغاء" : "Cancel")</a>
+                }
+            </div>
+        </form>
+    }
+</div>

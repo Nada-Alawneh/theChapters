@@ -1,0 +1,50 @@
+@model IReadOnlyList<CustomerAdoptionRequest>
+@{
+    Layout = "_ColumnsTwo";
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var title = arabic ? "طلبات التبنّي" : "Adoption requests";
+    NopHtml.AddTitleParts(title);
+    NopHtml.AppendPageCssClassParts("html-account-page");
+}
+@section left
+{
+    @await Component.InvokeAsync(typeof(CustomerNavigationViewComponent), new { selectedTabId = CustomerNavigationEnum.AdoptionRequests })
+}
+<div class="page account-page order-list-page">
+    <div class="page-title">
+        <h1>@title</h1>
+    </div>
+    <div class="page-body">
+        @if (Model.Count == 0)
+        {
+            <div class="no-data">
+                <p>@(arabic ? "ما عندك طلبات تبنّي لسه." : "You haven’t submitted any adoption requests yet.")</p>
+                <a class="button-2" href="@Url.RouteUrl("ChapterAdoption")">@(arabic ? "تصفّحي فصل التبنّي" : "Browse adoption")</a>
+            </div>
+        }
+        else
+        {
+            <div class="order-list">
+                @foreach (var request in Model)
+                {
+                    var pledge = request.Pledge;
+                    var name = arabic ? request.Cat.ArabicName : request.Cat.Name;
+                    <article class="section order-item">
+                        <h2 class="title">@name</h2>
+                        <ul class="info">
+                            <li><strong>@ChapterAdoption.GetStatusLabel(pledge.Status, arabic)</strong></li>
+                            <li>@(arabic ? "تاريخ التقديم" : "Submitted") <time datetime="@pledge.SignedAtUtc.ToString("O")">@pledge.SignedAtUtc.ToLocalTime().ToString("d")</time></li>
+                            @if (pledge.ShippedAtUtc is { } shipped)
+                            {
+                                <li>@(arabic ? "تاريخ الشحن" : "Shipped on") <time datetime="@shipped.ToString("O")">@shipped.ToLocalTime().ToString("d")</time></li>
+                            }
+                        </ul>
+                        <div class="buttons">
+                            <a class="button-2" href="@(Url.RouteUrl("ChapterAdoption", new { cat = request.Cat.Id }))#care-pledge">@(arabic ? "تفاصيل الطلب" : "Request details")</a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</div>

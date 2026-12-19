@@ -1,0 +1,100 @@
+@model Nop.Web.Areas.Admin.Controllers.AdoptionRequestDetails
+@using Nop.Web.Models.Customer
+
+@{
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var catName = arabic ? Model.Cat.ArabicName : Model.Cat.Name;
+    var title = arabic ? $"طلب تبنّي {catName}" : $"Adoption request for {catName}";
+    var terms = ChapterAdoption.GetPledgeTerms(Model.Pledge.Version, Model.Pledge.Language == "ar" || (Model.Pledge.Language is null && arabic));
+    var canReview = await permissionService.AuthorizeAsync(StandardPermission.Customers.CUSTOMERS_CREATE_EDIT_DELETE);
+    ViewBag.PageTitle = title;
+    NopHtml.SetActiveMenuItemSystemName("Adoption requests");
+}
+<div class="content-header clearfix">
+    <h1 class="float-left">@title</h1>
+    <div class="float-right">
+        <a asp-action="List" class="btn btn-default">@(arabic ? "رجوع للطلبات" : "Back to requests")</a>
+    </div>
+</div>
+<section class="content">
+    <div class="card card-default">
+        <div class="card-header">
+            <h2 class="card-title">@(arabic ? "التعهّد الموقّع" : "Signed care pledge")</h2>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.AdoptionError is string error)
+            {
+                <div class="alert alert-warning" role="alert">@error</div>
+            }
+            <dl>
+                <dt>@(arabic ? "حساب الزبون" : "Customer account")</dt>
+                <dd>
+                    <a asp-controller="Customer" asp-action="Edit" asp-route-id="@Model.CustomerId" dir="auto">
+                        @(string.IsNullOrEmpty(Model.CustomerName) ? Model.Email : Model.CustomerName)
+                    </a>
+                    @if (!string.IsNullOrEmpty(Model.CustomerName))
+                    {
+                        <span dir="ltr">(@Model.Email)</span>
+                    }
+                </dd>
+                <dt>@(arabic ? "الاسم الموقّع" : "Signed name")</dt>
+                <dd dir="auto">@Model.Pledge.Signature</dd>
+                @if (!string.IsNullOrEmpty(Model.Pledge.Oath))
+                {
+                    <dt>@(arabic ? "التعهّد الذي كتبه العميل" : "Pledge typed by the customer")</dt>
+                    <dd dir="auto">@Model.Pledge.Oath</dd>
+                }
+                @if (Model.Pledge.Delivery is { } delivery)
+                {
+                    <dt>@(arabic ? "مدينة وعنوان التوصيل" : "Delivery city and address")</dt>
+                    <dd dir="auto">@delivery.City — @delivery.Address</dd>
+                    <dt>@(arabic ? "رقم التواصل للتوصيل" : "Delivery contact number")</dt>
+                    <dd dir="ltr">@delivery.Phone</dd>
+                }
+                <dt>@(arabic ? "تاريخ التوقيع" : "Signed on")</dt>
+                <dd><time datetime="@Model.Pledge.SignedAtUtc.ToString("O")">@Model.Pledge.SignedAtUtc.ToLocalTime().ToString("f")</time></dd>
+                <dt>@(arabic ? "حالة الطلب" : "Request status")</dt>
+                <dd>@ChapterAdoption.GetStatusLabel(Model.Pledge.Status, arabic)</dd>
+                @if (Model.Pledge.ShippedAtUtc is { } shippedAt)
+                {
+                    <dt>@(arabic ? "تاريخ الشحن" : "Shipped on")</dt>
+                    <dd><time datetime="@shippedAt.ToString("O")">@shippedAt.ToLocalTime().ToString("f")</time></dd>
+                }
+                @if (Model.Pledge.ReviewedAtUtc is { } reviewedAt)
+                {
+                    <dt>@(arabic ? "تاريخ القرار" : "Decision recorded on")</dt>
+                    <dd><time datetime="@reviewedAt.ToString("O")">@reviewedAt.ToLocalTime().ToString("f")</time></dd>
+                }
+            </dl>
+            <h3 class="h5">@(arabic ? "نص التعهّد" : "Pledge terms")</h3>
+            @if (terms.Count > 0)
+            {
+                <ul dir="auto">
+                    @foreach (var term in terms)
+                    {
+                        <li>@term</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>@(arabic ? "نص هالنسخة من التعهّد غير متوفر." : "The text for this pledge version is unavailable.")</p>
+            }
+            @if (canReview && Model.Pledge.Status == AdoptionStatus.Pending)
+            {
+                <form asp-action="Review" asp-route-id="@Model.Id" method="post" class="d-flex" style="gap: .6rem">
+                    <button name="decision" value="Approved" class="btn btn-success" type="submit">@(arabic ? "وافقي عالطلب" : "Approve request")</button>
+                    <button name="decision" value="Rejected" class="btn btn-outline-danger" type="submit">@(arabic ? "ارفضي الطلب" : "Reject request")</button>
+                </form>
+            }
+            else if (canReview && Model.Pledge.Status == AdoptionStatus.Approved && Model.Pledge.Delivery is not null)
+            {
+                <form asp-action="Ship" asp-route-id="@Model.Id" method="post">
+                    <button class="btn btn-primary" type="submit">@(arabic ? "سجّلي الشحن" : "Set as shipped")</button>
+                </form>
+            }
+        </div>
+    </div>
+</section>
+
+

@@ -1,0 +1,70 @@
+@using Nop.Services.Localization
+@using Nop.Core
+@inject ILocalizationService localizationService
+@inject IStoreContext storeContext
+@inject IWorkContext workContext
+
+@{
+    Layout = "_ColumnsOne";
+
+    var homepageTitle = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageTitle);
+
+    //title
+    if (!string.IsNullOrEmpty(homepageTitle))
+    {
+        NopHtml.AddTitleParts(homepageTitle);
+    }
+
+    var homepageDescription = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageDescription);
+
+    //meta
+    if (!string.IsNullOrEmpty(homepageDescription))
+    {
+        NopHtml.AddMetaDescriptionParts(homepageDescription);
+    }
+
+    //page class
+    NopHtml.AppendPageCssClassParts("html-home-page");
+
+    //Bloom: English default without the companion plugin (no log entry)
+    var bloomCategoriesTitle = await localizationService.GetResourceAsync("Themes.Bloom.Home.Categories", (await workContext.GetWorkingLanguageAsync()).Id, false, "Shop by category");
+}
+<div class="page home-page">
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageTop })
+        @*Bloom: hero slider zone (FoxNetSoft SliderManager or any slider widget)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_home_hero" })
+        @*Bloom: the "HomepageText" topic is the intro (hidden by CSS when the topic is empty or unpublished); the arch shows
+          the plugin's hero picture (zone bloom_home_intro_media) or, when empty, the theme's line drawing*@
+        <div class="bloom-intro">
+            <div class="bloom-intro__text">
+                @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "HomepageText" })
+            </div>
+            <div class="bloom-intro__media" aria-hidden="true">
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_home_intro_media" })
+            </div>
+        </div>
+        @*Bloom: promise row (companion plugin)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_home_usp" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeCategories })
+        @*Bloom: a heading for the home categories (the default view has none); hidden by CSS when there are no categories*@
+        <div class="bloom-home-categories">
+            <h2 class="bloom-section-title">@bloomCategoriesTitle</h2>
+            @await Component.InvokeAsync(typeof(HomepageCategoriesViewComponent))
+        </div>
+        @await Component.InvokeAsync(typeof(FilterLevelValueSearchViewComponent))
+        @*Bloom: "Your routine in 3 steps" (companion plugin)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_home_routine" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeProducts })
+        @await Component.InvokeAsync(typeof(HomepageProductsViewComponent))
+        @*Bloom: bundle promo and promo tiles (companion plugin)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_home_bundle" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_home_promo" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeBestSellers })
+        @await Component.InvokeAsync(typeof(HomepageBestSellersViewComponent))
+        @*Bloom: brands strip (companion plugin) and a reserved zone for a skin quiz / routine finder plugin*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_home_brands" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_home_finder" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBottom })
+    </div>
+</div>

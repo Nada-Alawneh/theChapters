@@ -1,0 +1,39 @@
+﻿@model ProductSpecificationModel
+
+@using System.Text.RegularExpressions
+@using Nop.Core
+@using Nop.Services.Localization
+
+@inject ILocalizationService localizationService
+@inject IWorkContext workContext
+
+@*Bloom: benefit chips under the short description. They show the values of the specification attribute groups
+  named in the resource Themes.Bloom.Specs.ChipGroups (default "Benefits"; several names separated by ";").
+  The icon is chosen by the stylesheet from the value text (data-bloom-chip), e.g. "hydrating" -> drop.*@
+@{
+    var bloomLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    var bloomChipGroups = (await localizationService.GetResourceAsync("Themes.Bloom.Specs.ChipGroups", bloomLanguageId, false, "Benefits"))
+        .Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    var bloomValues = Model.Groups
+        .Where(g => g.Id > 0 && bloomChipGroups.Contains(g.Name, StringComparer.InvariantCultureIgnoreCase))
+        .SelectMany(g => g.Attributes)
+        .SelectMany(a => a.Values)
+        .Where(v => !string.IsNullOrWhiteSpace(v.ValueRaw))
+        .Take(8)
+        .ToList();
+
+    static string BloomKey(string html) => Regex.Replace(Regex.Replace(html ?? string.Empty, "<[^>]+>", " "), "[^a-zA-Z0-9]+", "-").Trim('-').ToLowerInvariant();
+}
+@if (bloomValues.Count > 0)
+{
+    <ul class="bloom-chips bloom-chips--overview">
+        @foreach (var value in bloomValues)
+        {
+            <li class="bloom-chip" data-bloom-chip="@BloomKey(value.ValueRaw)">
+                <span class="bloom-chip__icon" aria-hidden="true"></span>
+                <span class="bloom-chip__text">@Html.Raw(value.ValueRaw)</span>
+            </li>
+        }
+    </ul>
+}

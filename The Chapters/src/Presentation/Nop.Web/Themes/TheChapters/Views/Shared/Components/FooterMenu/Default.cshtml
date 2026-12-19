@@ -1,0 +1,19 @@
+@model List<MenuModel>
+
+@{
+    var shippingInfoUrl = await NopUrl.RouteTopicUrlAsync("ShippingInfo");
+    var links = Model.SelectMany(menu => menu.Items)
+        .Where(item => !string.IsNullOrWhiteSpace(item.Url) && item.Url != shippingInfoUrl).ToList();
+    var label = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "روابط أسفل الصفحة" : "Footer links";
+}
+@if (links.Count > 0)
+{
+    <nav aria-label="@label">
+        <ul class="chapters-footer-list">
+            @foreach (var item in links)
+            {
+                <li><a href="@item.Url">@item.Title</a></li>
+            }
+        </ul>
+    </nav>
+}

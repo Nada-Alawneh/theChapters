@@ -1,0 +1,115 @@
+﻿@model FooterModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Tax
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Configuration
+@using Nop.Services.Localization
+@using Nop.Services.Themes
+
+@inject IWorkContext workContext
+@inject IStoreContext storeContext
+@inject ISettingService settingService
+@inject ILocalizationService localizationService
+@inject IThemeContext themeContext
+
+@{
+    //Bloom: theme texts are installed by the optional companion plugin; the English default is used without it (no log entry)
+    var bloomLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    var bloomPaymentsLabel = await localizationService.GetResourceAsync("Themes.Bloom.Footer.PaymentMethods", bloomLanguageId, false, "Payment methods we accept");
+    var bloomDesignedBy = await localizationService.GetResourceAsync("Themes.Bloom.Footer.DesignedBy", bloomLanguageId, false, "Designed by");
+    var bloomNewsletterText = await localizationService.GetResourceAsync("Themes.Bloom.Footer.NewsletterText", bloomLanguageId, false, "New arrivals, routines and offers, about twice a month.");
+
+    //Bloom: "Hide theme developer" of the companion plugin, read by its setting key (no plugin types in the theme); shown when the plugin is missing
+    var bloomStoreId = (await storeContext.GetCurrentStoreAsync()).Id;
+    var bloomHideThemeCredit = await settingService.GetSettingByKeyAsync("ThemeBloomSettings.HideThemeCredit", false, bloomStoreId, true);
+
+    //Bloom: neutral text marks in Content/images/payments; replace the SVG files with the marks your payment provider allows
+    var bloomThemeName = await themeContext.GetWorkingThemeNameAsync();
+    var bloomPaymentsPath = Url.Content($"~/Themes/{bloomThemeName}/Content/images/payments/");
+    var bloomPayments = new[]
+    {
+        ("visa", "Visa"), ("mastercard", "Mastercard"), ("amex", "American Express"), ("paypal", "PayPal"),
+        ("applepay", "Apple Pay"), ("googlepay", "Google Pay"), ("banktransfer", "Bank transfer")
+    };
+}
+<footer class="footer">
+    @*Bloom: newsletter card with window-light beams (hidden by CSS when the newsletter is disabled)*@
+    <section class="bloom-newsletter-band">
+        <div class="bloom-container">
+            <div class="bloom-newsletter-card">
+                <p class="bloom-newsletter-card__text">@bloomNewsletterText</p>
+                @await Component.InvokeAsync(typeof(NewsLetterBoxViewComponent))
+            </div>
+        </div>
+    </section>
+    <section class="footer-upper">
+        <div class="bloom-footer-about">
+            <div class="bloom-footer-about__name">@Model.StoreName</div>
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_footer_about", additionalData = Model })
+            <div class="footer-block follow-us">
+                <div class="social">
+                    <h2 class="title">
+                        @T("Footer.FollowUs")
+                    </h2>
+                    @await Component.InvokeAsync(typeof(SocialButtonsViewComponent))
+                </div>
+            </div>
+        </div>
+        @await Component.InvokeAsync(typeof(FooterMenuViewComponent))
+    </section>
+    <section class="footer-lower">
+        <div class="footer-info">
+            <span class="footer-disclaimer">@T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)</span>
+            @if (Model.DisplayTaxShippingInfoFooter)
+            {
+                var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                <span class="footer-tax-shipping">
+                    @T(inclTax ? "Footer.TaxShipping.InclTax" : "Footer.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                </span>
+            }
+        </div>
+        <ul class="bloom-payments" aria-label="@bloomPaymentsLabel">
+            @foreach (var (bloomPaymentFile, bloomPaymentName) in bloomPayments)
+            {
+                <li><img src="@(bloomPaymentsPath + bloomPaymentFile + ".svg")" alt="@bloomPaymentName" height="28" loading="lazy" /></li>
+            }
+        </ul>
+        <div class="footer-credits">
+            @if (!Model.HidePoweredByNopCommerce)
+            {
+                <div class="footer-powered-by">
+                    @*Would you like to remove the "Powered by nopCommerce" link in the bottom of the footer?
+                        Please find more info at https://www.nopcommerce.com/nopcommerce-copyright-removal-key*@
+                    Powered by <a href="@(OfficialSite.Main)" target="_blank" @(Model.IsHomePage ? string.Empty : "rel=nofollow")>nopCommerce</a>
+                </div>
+            }
+            @*Bloom: theme credit, nofollow on every page; the store owner can remove it on the plugin's configure page*@
+            @if (!bloomHideThemeCredit)
+            {
+                <div class="footer-designed-by">
+                    @bloomDesignedBy <a href="https://www.foxnetsoft.com/" target="_blank" rel="nofollow noopener">FoxNetSoft</a>
+                </div>
+            }
+        </div>
+        @await Component.InvokeAsync(typeof(StoreThemeSelectorViewComponent))
+    </section>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+</footer>
+
+<script asp-location="Footer">
+    $(function() {
+        $('.block .title').on('click', function () {
+            var e = window, a = 'inner';
+            if (!('innerWidth' in window)) {
+                a = 'client';
+                e = document.documentElement || document.body;
+            }
+            var result = { width: e[a + 'Width'], height: e[a + 'Height'] };
+            //Bloom: side blocks collapse below 1024px (the breakpoint of the Bloom two-column layout)
+            if (result.width < 1024) {
+                $(this).siblings('.listbox').slideToggle('slow');
+            }
+        });
+    });
+</script>

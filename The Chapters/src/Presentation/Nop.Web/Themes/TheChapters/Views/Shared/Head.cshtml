@@ -1,0 +1,20 @@
+@using Nop.Core.Domain.Catalog
+@inject CatalogSettings catalogSettings
+
+@{
+    Layout = null;
+    var rtl = await Html.ShouldUseRtlThemeAsync();
+    NopHtml.AppendCssFileParts($"~/Themes/DefaultClean/Content/css/styles{(rtl ? ".rtl" : "")}.css");
+    NopHtml.AddCssFileParts("~/Themes/TheChapters/Content/css/chapters.css");
+    NopHtml.AddCssFileParts("~/Themes/TheChapters/Content/css/storefront.css");
+    NopHtml.AddCssFileParts("~/Themes/TheChapters/Content/css/assistant.css");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Themes/TheChapters/Content/js/assistant.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Themes/TheChapters/Content/js/storefront.js");
+
+    if (catalogSettings.DisplayAllPicturesOnCatalogPages)
+    {
+        NopHtml.AppendCssFileParts("~/lib_npm/swiper/swiper-bundle.min.css");
+    }
+
+    NopHtml.AppendCssFileParts("~/lib_npm/jquery-ui-dist/jquery-ui.min.css");
+}

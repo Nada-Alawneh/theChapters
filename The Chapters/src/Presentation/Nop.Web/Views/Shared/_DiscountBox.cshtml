@@ -1,0 +1,116 @@
+﻿@model ShoppingCartModel.DiscountBoxModel
+@if (Model.Display)
+{
+    const string chapterCoupon = "ANYCHAPTERDISCOUNT";
+    var suggestedCoupon = Model.AppliedDiscountsWithCodes.Any() ? null : chapterCoupon;
+    var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var amountLabel = arabic ? "خصم ٢ د.أ." : "2 JOD off";
+
+    <div class="coupon-box" data-request-error="@(arabic ? "تعذّر تحديث الخصم. حدّثي السلة للتأكد من حالة الكوبون." : "Could not update the discount. Refresh the cart to check the coupon status.")">
+        <h2 class="title">
+            @T("ShoppingCart.DiscountCouponCode")
+        </h2>
+        <div class="hint">
+            @T("ShoppingCart.DiscountCouponCode.Tooltip")
+        </div>
+        <div class="coupon-code">
+            <input name="discountcouponcode" id="discountcouponcode" type="text" class="discount-coupon-code" aria-label="@T("ShoppingCart.DiscountCouponCode.Label")" />
+
+            @if (suggestedCoupon != null)
+            {
+                <span class="chapters-coupon-suggestion">
+                    <span>@amountLabel</span>
+                    <code class="chapters-coupon-code" dir="ltr">@suggestedCoupon</code>
+                </span>
+            }
+
+            <button type="submit" name="applydiscountcouponcode" id="applydiscountcouponcode" class="button-2 apply-discount-coupon-code-button">@T("ShoppingCart.DiscountCouponCode.Button")</button>
+        </div>
+        <div class="coupon-request-error message-failure" role="status"></div>
+        @foreach (var message in Model.Messages)
+        {
+            <div class="@(Model.IsApplied ? "message-success" : "message-failure")" role="status">
+                @message
+            </div>
+        }
+        @foreach (var discount in Model.AppliedDiscountsWithCodes)
+        {
+            <div class="current-code">
+                <span class="applied-discount-code">@string.Format(T("ShoppingCart.DiscountCouponCode.CurrentCode").Text, discount.CouponCode)</span>
+                @if (string.Equals(discount.CouponCode, chapterCoupon, StringComparison.OrdinalIgnoreCase))
+                {
+                    <span class="chapters-coupon-suggestion">@amountLabel</span>
+                }
+                @*empty value (little hack for FormValueExistsAttribute)*@
+                <button type="submit" name="removediscount-@discount.Id" class="remove-discount-button"></button>
+            </div>
+        }
+    </div>
+    <script asp-location="Footer">
+        $(function() {
+            document.addEventListener('submit', async function (event) {
+                const form = event.target;
+                const submitter = event.submitter;
+                const couponBox = submitter?.closest('.coupon-box');
+                if (form.id !== 'shopping-cart-form' || !couponBox) {
+                    return;
+                }
+
+                event.preventDefault();
+                if (form.dataset.couponPending) {
+                    return;
+                }
+
+                const data = new FormData(form);
+                data.set(submitter.name, submitter.value);
+                const error = couponBox.querySelector('.coupon-request-error');
+                error.textContent = '';
+                form.dataset.couponPending = 'true';
+                submitter.disabled = true;
+
+                try {
+                    const response = await fetch(form.action, { method: 'POST', body: data });
+                    if (!response.ok) {
+                        throw new Error('Cart update failed');
+                    }
+
+                    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    const updatedBox = page.querySelector('#shopping-cart-form .coupon-box');
+                    const updatedTotals = page.querySelector('#shopping-cart-form .total-info');
+                    const totals = form.querySelector('.total-info');
+                    if (!updatedBox || !updatedTotals || !totals) {
+                        throw new Error('Cart summary is unavailable');
+                    }
+
+                    const scrollTop = window.scrollY;
+                    totals.replaceWith(updatedTotals);
+                    couponBox.replaceWith(updatedBox);
+                    window.scrollTo({ top: scrollTop, behavior: 'instant' });
+                    if (document.activeElement === document.body) {
+                        updatedBox.querySelector('#applydiscountcouponcode').focus({ preventScroll: true });
+                    }
+                } catch {
+                    error.textContent = couponBox.dataset.requestError;
+                } finally {
+                    delete form.dataset.couponPending;
+                    submitter.disabled = false;
+                }
+            });
+
+            $(document).on('click', '#applydiscountcouponcode', function () {
+                const input = this.parentElement.querySelector('#discountcouponcode');
+                const suggestion = this.parentElement.querySelector('.chapters-coupon-code');
+                if (!input.value.trim() && suggestion) {
+                    input.value = suggestion.textContent.trim();
+                }
+            });
+
+            $(document).on('keydown', '#discountcouponcode', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    document.getElementById('applydiscountcouponcode').click();
+                }
+            });
+        });
+    </script>
+}

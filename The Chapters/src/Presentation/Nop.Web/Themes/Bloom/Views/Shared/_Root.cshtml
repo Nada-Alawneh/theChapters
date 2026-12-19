@@ -1,0 +1,64 @@
+﻿@using Nop.Core
+@using Nop.Services.Localization
+@using Nop.Services.Themes
+
+@inject IThemeContext themeContext
+@inject ILocalizationService localizationService
+@inject IWorkContext workContext
+
+@{
+    Layout = "_Root.Head";
+
+    //Bloom: the theme script (vanilla JS, no dependencies) goes to the footer
+    var bloomThemeName = await themeContext.GetWorkingThemeNameAsync();
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{bloomThemeName}/Content/js/bloom.js");
+
+    //Bloom: theme texts are installed by the optional companion plugin; the English default is used without it (no log entry)
+    var bloomLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    var bloomBackToTop = await localizationService.GetResourceAsync("Themes.Bloom.BackToTop", bloomLanguageId, false, "Back to top");
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+<div class="master-wrapper-page">
+    @await Component.InvokeAsync(typeof(AdminHeaderLinksViewComponent))
+    <div class="bloom-header-wrap">
+        @{ await Html.RenderPartialAsync("_Header"); }
+        @*Bloom: the navigation bar on desktop is the off-canvas drawer on mobile (one menu in the page)*@
+        <div class="bloom-drawer" id="bloom-drawer" aria-label="@T("Menu")">
+            <div class="bloom-drawer__head">
+                <span class="bloom-drawer__title">@T("Menu")</span>
+                <button type="button" class="bloom-drawer__close">
+                    <span class="bloom-icon bloom-icon--close" aria-hidden="true"></span>
+                    <span class="bloom-sr">@T("Common.Close")</span>
+                </button>
+            </div>
+            <div class="header-menu">
+                <div class="bloom-container">
+                    @await Component.InvokeAsync(typeof(MainMenuViewComponent))
+                </div>
+            </div>
+            <div class="bloom-drawer__extra"></div>
+        </div>
+        <div class="bloom-drawer-backdrop" hidden></div>
+    </div>
+    <main class="master-wrapper-content" id="main">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentBefore })
+
+        @if (IsSectionDefined("Breadcrumb"))
+        {
+            @RenderSection("Breadcrumb")
+        }
+        <div class="master-column-wrapper">
+            @RenderBody()
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
+    </main>
+    @await Component.InvokeAsync(typeof(FooterViewComponent))
+</div>
+<button type="button" class="bloom-totop" hidden>
+    <span class="bloom-icon bloom-icon--arrow-up" aria-hidden="true"></span>
+    <span class="bloom-sr">@bloomBackToTop</span>
+</button>
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })

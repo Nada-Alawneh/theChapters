@@ -1,0 +1,13 @@
+@model Nop.Plugin.Payments.PayPalDemo.PayPalDemoFormModel
+
+@{
+    Layout = "";
+    var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+
+<fieldset class="chapters-demo-payment" aria-describedby="demo-payment-note">
+    <legend>@(arabic ? "باي بال التجريبي" : "PayPal Demo")</legend>
+    <p id="demo-payment-note">@(arabic ? "دفع تجريبي بدون خصم. بعد تأكيد الطلب، بيوصل للمتجر للموافقة." : "No money is charged. After you confirm your order, the store reviews it.")</p>
+    <input type="hidden" name="@Nop.Plugin.Payments.PayPalDemo.PayPalDemoFormModel.FieldName" value="@Nop.Plugin.Payments.PayPalDemo.PayPalDemoFormModel.FieldValue" />
+</fieldset>
+

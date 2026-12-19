@@ -1,0 +1,11 @@
+{
+  "Group": "Payment methods",
+  "FriendlyName": "PayPal Demo",
+  "SystemName": "Payments.PayPalDemo",
+  "Version": "5.00.1",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "The Chapters",
+  "DisplayOrder": 0,
+  "FileName": "Nop.Plugin.Payments.PayPalDemo.dll",
+  "Description": "Simulates payment locally for The Chapters checkout demonstration."
+}

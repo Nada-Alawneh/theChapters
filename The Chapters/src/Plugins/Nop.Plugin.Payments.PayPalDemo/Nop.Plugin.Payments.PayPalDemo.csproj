@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputPath>../../Presentation/Nop.Web/Plugins/Payments.PayPalDemo</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="plugin.json;Views/PaymentInfo.cshtml" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../Presentation/Nop.Web.Framework/Nop.Web.Framework.csproj" />
+  </ItemGroup>
+
+  <Target Name="ClearPluginAssemblies" AfterTargets="Build">
+    <MSBuild Projects="../../Build/ClearPluginAssemblies.proj" Properties="PluginPath=$(MSBuildProjectDirectory)/$(OutDir)" Targets="NopClear" />
+  </Target>
+
+</Project>

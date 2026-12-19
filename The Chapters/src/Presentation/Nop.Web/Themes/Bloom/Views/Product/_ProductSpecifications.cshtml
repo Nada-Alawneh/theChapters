@@ -1,0 +1,174 @@
+﻿@model ProductSpecificationModel
+
+@using System.Text.RegularExpressions
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Services.Localization
+
+@inject ILocalizationService localizationService
+@inject IWorkContext workContext
+
+@*Bloom: copy of the nopCommerce 5.00 default view, rendered as accordion panels (<details>, no script).
+  Every specification attribute group is one panel titled with the group name ("Key ingredients", "Benefits",
+  "How to use"...). Groups named in Themes.Bloom.Specs.ChipGroups show their values as icon chips, groups named in
+  Themes.Bloom.Specs.StepGroups as numbered steps, the others as a list of name and value. Attributes without a group
+  form the last panel with the default table (classes spec-name / spec-value kept).*@
+@{
+    var bloomLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    var bloomSplit = new[] { ';', ',' };
+    var bloomChipGroups = (await localizationService.GetResourceAsync("Themes.Bloom.Specs.ChipGroups", bloomLanguageId, false, "Benefits"))
+        .Split(bloomSplit, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var bloomStepGroups = (await localizationService.GetResourceAsync("Themes.Bloom.Specs.StepGroups", bloomLanguageId, false, "How to use"))
+        .Split(bloomSplit, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    //the first panel is open when the product page has no description panel above it
+    var bloomOpen = ViewData["BloomOpenFirst"] as bool? ?? true;
+
+    var bloomGroups = Model.Groups.Where(g => g.Id > 0 && g.Attributes.Count > 0).ToList();
+    var bloomUngrouped = Model.Groups.Where(g => g.Id == 0).SelectMany(g => g.Attributes).ToList();
+
+    static string BloomKey(string html) => Regex.Replace(Regex.Replace(html ?? string.Empty, "<[^>]+>", " "), "[^a-zA-Z0-9]+", "-").Trim('-').ToLowerInvariant();
+}
+
+@if (Model.Groups.SelectMany(g => g.Attributes).ToList().Count > 0)
+{
+    <div class="product-specs-box bloom-specs">
+        <h2 class="title bloom-sr">
+            @T("Products.Specs")
+        </h2>
+        @foreach (var group in bloomGroups)
+        {
+            var kind = bloomChipGroups.Contains(group.Name, StringComparer.InvariantCultureIgnoreCase) ? "chips"
+                : bloomStepGroups.Contains(group.Name, StringComparer.InvariantCultureIgnoreCase) ? "steps"
+                : "list";
+            <details class="bloom-panel bloom-panel--@kind" data-bloom-group="@BloomKey(group.Name)" open="@bloomOpen">
+                <summary class="bloom-panel__title">@group.Name</summary>
+                <div class="bloom-panel__body">
+                    @if (kind == "chips")
+                    {
+                        <ul class="bloom-chips">
+                            @foreach (var attr in group.Attributes)
+                            {
+                                foreach (var value in attr.Values)
+                                {
+                                    <li class="bloom-chip" data-bloom-chip="@BloomKey(value.ValueRaw)">
+                                        <span class="bloom-chip__icon" aria-hidden="true"></span>
+                                        <span class="bloom-chip__text">@Html.Raw(value.ValueRaw)</span>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    }
+                    else if (kind == "steps")
+                    {
+                        <ol class="bloom-steps">
+                            @foreach (var attr in group.Attributes)
+                            {
+                                <li class="bloom-steps__item">
+                                    <span class="bloom-steps__name">@attr.Name</span>
+                                    <span class="bloom-steps__text">
+                                        @for (var j = 0; j < attr.Values.Count; j++)
+                                        {
+                                            @Html.Raw(attr.Values[j].ValueRaw)
+                                            if (j != attr.Values.Count - 1)
+                                            {
+                                                <text>,&nbsp;</text>
+                                            }
+                                        }
+                                    </span>
+                                </li>
+                            }
+                        </ol>
+                    }
+                    else
+                    {
+                        <dl class="bloom-facts">
+                            @foreach (var attr in group.Attributes)
+                            {
+                                <div class="bloom-facts__row">
+                                    <dt class="spec-name">@attr.Name</dt>
+                                    <dd class="spec-value">
+                                        @for (var j = 0; j < attr.Values.Count; j++)
+                                        {
+                                            var value = attr.Values[j];
+                                            @if (!string.IsNullOrEmpty(value.ColorSquaresRgb) && (value.AttributeTypeId == (int)SpecificationAttributeType.Option))
+                                            {
+                                                <span class="attribute-squares color-squares attribute-squares-padding">
+                                                    <span class="attribute-square-container" title="@Html.Raw(value.ValueRaw)">
+                                                        <span class="attribute-square" style="background-color: @(value.ColorSquaresRgb);">&nbsp;</span>
+                                                    </span>
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                @Html.Raw(value.ValueRaw)
+                                                if (j != attr.Values.Count - 1)
+                                                {
+                                                    <text>,&nbsp;</text>
+                                                }
+                                            }
+                                        }
+                                    </dd>
+                                </div>
+                            }
+                        </dl>
+                    }
+                </div>
+            </details>
+            bloomOpen = false;
+        }
+        @if (bloomUngrouped.Count > 0)
+        {
+            <details class="bloom-panel bloom-panel--specs" open="@bloomOpen">
+                <summary class="bloom-panel__title">@T("Products.Specs")</summary>
+                <div class="bloom-panel__body">
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr class="hidden-row">
+                                    <th width="25%"><span>@T("Products.Specs.AttributeName")</span></th>
+                                    <th><span>@T("Products.Specs.AttributeValue")</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < bloomUngrouped.Count; i++)
+                                {
+                                    var attr = bloomUngrouped[i];
+
+                                    <tr @(i % 2 == 0 ? Html.Raw(" class=\"odd\"") : Html.Raw(" class=\"even\""))>
+                                        <td class="spec-name">
+                                            @attr.Name
+                                        </td>
+                                        <td class="spec-value">
+                                            @for (int j = 0; j < attr.Values.Count; j++)
+                                            {
+                                                var value = attr.Values[j];
+
+                                                @if (!string.IsNullOrEmpty(value.ColorSquaresRgb) && (value.AttributeTypeId == (int)SpecificationAttributeType.Option))
+                                                {
+                                                    <div class="attribute-squares color-squares attribute-squares-padding">
+                                                        <span class="attribute-square-container" title="@Html.Raw(value.ValueRaw)">
+                                                            <span class="attribute-square" style="background-color: @(value.ColorSquaresRgb);">&nbsp;</span>
+                                                        </span>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    @Html.Raw(value.ValueRaw)
+                                                    if (j != attr.Values.Count - 1)
+                                                    {
+                                                        <text>,&nbsp;</text>
+                                                    }
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+        }
+    </div>
+}
